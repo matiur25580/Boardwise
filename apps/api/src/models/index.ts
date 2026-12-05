@@ -1,5 +1,5 @@
 import mongoose,{Schema} from "mongoose";
-const options={timestamps:true,versionKey:false};
+const options={timestamps:true as const,versionKey:false as const};
 export const Organization=mongoose.model("Organization",new Schema({name:{type:String,required:true,trim:true,maxlength:120},slug:{type:String,required:true,lowercase:true,unique:true}},options));
 export const User=mongoose.model("User",new Schema({email:{type:String,required:true,lowercase:true,trim:true,unique:true},passwordHash:{type:String,required:true},passwordSalt:{type:String,required:true},displayName:{type:String,required:true,trim:true,maxlength:100}},options));
 const membershipSchema=new Schema({organizationId:{type:Schema.Types.ObjectId,ref:"Organization",required:true},userId:{type:Schema.Types.ObjectId,ref:"User",required:true},role:{type:String,enum:["owner","admin","secretary","director","viewer"],required:true},status:{type:String,enum:["active","suspended"],default:"active"}},options);
