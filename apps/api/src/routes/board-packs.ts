@@ -18,8 +18,6 @@ const createInput=z.object({
 const canRead=(role:string,classification:string)=>classification==="internal"||((classification==="confidential")&&["owner","admin","secretary","director"].includes(role))||(classification==="restricted"&&["owner","admin","secretary","director"].includes(role));
 boardPacksRouter.get("/board-packs",async(req,res,next)=>{try{
  const page=Math.max(1,Number(req.query.page)||1),limit=Math.min(50,Math.max(1,Number(req.query.limit)||20));
- const memberships=await Membership.find({organizationId:req.organizationId,status:"active"}).select("_id role").lean();
- const membership=memberships.find(m=>String((m as any).userId)===req.userId);
  const recipientIds=await BoardPackRecipient.find({organizationId:req.organizationId,userId:req.userId}).distinct("boardPackId");
  const filter={organizationId:req.organizationId,_id:{$in:recipientIds},status:"circulated"};
  const [items,total]=await Promise.all([BoardPack.find(filter).sort({circulatedAt:-1}).skip((page-1)*limit).limit(limit).lean(),BoardPack.countDocuments(filter)]);
