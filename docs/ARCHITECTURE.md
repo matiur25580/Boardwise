@@ -17,3 +17,10 @@ Meetings and agendas, board materials and evidence references, director records,
 - `MeetingAttendance` is unique by organization, meeting and member; manager writes verify both the meeting and active membership are in the request's verified tenant.
 - Closing a resolution calculates the quorum and approval outcome from the active director count and recorded votes. The rules are application workflow, not jurisdiction-specific legal logic.
 - Decision and attendance writes create audit events; audit storage remains application-append-oriented, not tamper-proof.
+
+## Board-pack circulation domain
+- `BoardPack` is linked to a tenant-owned meeting and stores classification, category, version, an opaque storage reference and optional checksum metadata.
+- `BoardPackRecipient` snapshots each eligible active member at circulation time and enforces one recipient row per pack/member.
+- Reads require an active authenticated tenant context, explicit recipient assignment and a role compatible with the pack classification.
+- Receipt acknowledgements are one-time state changes and are recorded in the organization audit stream.
+- The application does not host or authorize the referenced file; storage-provider access control remains external.

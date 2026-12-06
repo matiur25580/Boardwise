@@ -16,3 +16,11 @@
 - Resolution and attendance changes emit organization-scoped audit events.
 - Voting outcomes use configured percentages and deterministic application rules; this is not statutory quorum certification or legal compliance.
 - Ballot choices and operational tallies are visible to authorized application operators; ballot secrecy and independent scrutineering are not implemented.
+
+## Milestone 4 board-pack controls
+- Creating, circulating and viewing recipient acknowledgement registers requires owner/admin/secretary.
+- Recipient access requires an active tenant membership, a circulated pack, an explicit recipient row and a role compatible with the classification.
+- Classification policy: internal includes all active roles; confidential includes owner/admin/secretary/director; restricted includes owner/admin/secretary.
+- Storage references are opaque keys, not URLs; no file bytes are accepted or served by the API.
+- SHA-256 is optional recorded metadata only; the API does not fetch the object or verify its digest.
+- Receipt acknowledgements and circulation events are written to the application audit stream, which is not tamper-proof.

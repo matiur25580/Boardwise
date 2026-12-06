@@ -26,3 +26,11 @@ Copy .env.example to .env, set a unique ACCESS_TOKEN_SECRET of at least 32 chara
 
 ## Security and scope boundaries
 Prototype access and refresh tokens are returned to the browser; a production deployment should use Secure, HttpOnly, SameSite cookies with CSRF defenses. No rate limiting, MFA, SSO, password recovery or invitation flow is included. Organization provisioning is multi-document and uses compensating cleanup, not a database transaction. Audit events are append-oriented by application convention, not tamper-proof. Voting is not cryptographically secret and does not implement proxy voting, weighted shares, statutory rules, legal quorum certification or electronic signatures. Attendance does not determine statutory quorum. Meeting attachments are not uploaded or stored. Use synthetic data only; do not enter privileged board packs, market-sensitive information or director PII into this prototype. See [Governance decisions](docs/GOVERNANCE-DECISIONS.md).
+
+## Milestone 4 — Board-pack circulation & acknowledgement
+- Tenant-scoped board-pack metadata linked to meetings, with internal/confidential/restricted classifications.
+- Opaque storage references and optional SHA-256 metadata; no document upload or hosting.
+- Circulation snapshots eligible active workspace members into recipient records.
+- Assigned recipients can acknowledge receipt once; managers can inspect acknowledgement status.
+- Every create, circulation and acknowledgement action emits an organization-scoped audit event.
+- Restricted packs are limited to owner/admin/secretary; confidential packs also include directors; internal packs include all active members.
