@@ -1,23 +1,21 @@
 # Boardwise
 
-**Corporate board governance operations workspace** for coordinating board meetings, agendas, materials, decisions, director responsibilities and action follow-through.
+Corporate board governance operations workspace for coordinating board meetings, agendas, materials, decisions, director responsibilities and action follow-through.
 
 ## Milestone 1 — Enterprise foundation
-This branch establishes the MERN + TypeScript monorepo, API security baseline, developer workflow, tests, containers and responsive governance workspace shell.
+React 19 + TypeScript + Vite frontend, Express 5 + TypeScript API, MongoDB/Mongoose, validated configuration, structured logging, baseline security, tests, Docker and CI.
 
-### Stack
-React 19, TypeScript, Vite, Node.js 22, Express 5, MongoDB 8, Mongoose 8, Zod, Pino, Helmet, Vitest, Supertest, GitHub Actions and Docker.
+## Milestone 2 — Identity & board operations
+- Organization registration and login; scrypt password hashing with unique salts.
+- 15-minute HMAC-SHA256 access tokens and opaque refresh sessions stored as SHA-256 hashes, with rotation and revocation.
+- Organization membership and server-derived tenant context; client organization IDs are checked against active membership.
+- Roles: owner, admin, secretary, director and viewer.
+- Tenant-scoped meetings, agenda items, action register and audit events.
+- Role-gated writes, pagination, request validation and stable errors.
+- Governance API endpoints under /api/v1.
 
-## Quick start
-1. Copy .env.example to .env and configure values.
-2. Run npm install.
-3. Start MongoDB locally, then run npm run dev for the API.
-4. In another terminal run npm run dev:web for the frontend.
-5. API liveness: GET http://localhost:4000/health/live.
+## Local setup
+Copy .env.example to .env, set a unique ACCESS_TOKEN_SECRET of at least 32 characters, run npm install, start MongoDB, then npm run dev and npm run dev:web. The API listens on port 4000.
 
-Or run docker compose up --build.
-
-## Scope honesty
-This is a foundation preview, not a complete or production-certified board portal. Authentication, tenant membership, meeting workflows, secure board-pack delivery, voting/resolutions, action tracking, audit history and external integrations are not implemented in this milestone. Future modules are explicitly labelled planned. Do not use real privileged board information or director PII in this preview.
-
-See docs/ARCHITECTURE.md and docs/SECURITY.md.
+## Security and scope boundaries
+Prototype access and refresh tokens are returned to the browser; a production deployment should use Secure, HttpOnly, SameSite cookies with CSRF defenses. No rate limiting, MFA, SSO, password recovery or invitation flow is included. Organization provisioning is multi-document and uses compensating cleanup, not a database transaction. Audit events are append-oriented by application convention, not tamper-proof. Meeting attachments are not uploaded or stored. No electronic signature, legal compliance certification, voting quorum engine, board portal certification or external calendar/identity integration is claimed. Use synthetic data only; do not enter privileged board packs, market-sensitive information or director PII into this prototype.
