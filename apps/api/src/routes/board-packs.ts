@@ -1,5 +1,6 @@
 import {Router} from "express";
 import {z} from "zod";
+import {Types} from "mongoose";
 import {AuditEvent,BoardPack,BoardPackRecipient,Meeting,Membership} from "../models/index.js";
 import {allow,authenticate} from "../middleware/auth.js";
 
@@ -38,7 +39,7 @@ boardPacksRouter.post("/board-packs/:id/circulate",manager,async(req,res,next)=>
  const members=await Membership.find({organizationId:req.organizationId,status:"active",role:{$in:allowedRoles}}).select("userId").lean();
  if(!members.length)return res.status(409).json({error:{code:"NO_ELIGIBLE_RECIPIENTS",message:"No eligible active members"}});
  await BoardPackRecipient.insertMany(members.map(m=>({organizationId:req.organizationId,boardPackId:item._id,userId:m.userId,status:"pending"})),{ordered:false});
- item.status="circulated";item.circulatedAt=new Date();item.circulatedBy=req.userId;await item.save();
+ item.status="circulated";item.circulatedAt=new Date();item.circulatedBy=new Types.ObjectId(req.userId!);await item.save();
  await AuditEvent.create({organizationId:req.organizationId,actorId:req.userId,action:"board_pack.circulated",resourceType:"board_pack",resourceId:String(item._id),metadata:{recipientCount:members.length,classification:item.classification}});
  res.json({item,recipientCount:members.length});
  }catch(e){next(e);}});
