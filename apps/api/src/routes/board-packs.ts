@@ -15,7 +15,7 @@ const createInput=z.object({
   storageReference:z.string().trim().min(8).max(240).regex(/^[a-zA-Z0-9/_-]+$/),
   checksumSha256:z.string().regex(/^[a-f\d]{64}$/i).optional()
 });
-const canRead=(role:string,classification:string)=>classification==="internal"||((classification==="confidential")&&["owner","admin","secretary","director"].includes(role))||(classification==="restricted"&&["owner","admin","secretary","director"].includes(role));
+const canRead=(role:string,classification:string)=>classification==="internal"||((classification==="confidential")&&["owner","admin","secretary","director"].includes(role))||(classification==="restricted"&&["owner","admin","secretary"].includes(role));
 boardPacksRouter.get("/board-packs",async(req,res,next)=>{try{
  const page=Math.max(1,Number(req.query.page)||1),limit=Math.min(50,Math.max(1,Number(req.query.limit)||20));
  const recipientIds=await BoardPackRecipient.find({organizationId:req.organizationId,userId:req.userId}).distinct("boardPackId");
@@ -34,7 +34,7 @@ boardPacksRouter.post("/board-packs",manager,async(req,res,next)=>{try{
 boardPacksRouter.post("/board-packs/:id/circulate",manager,async(req,res,next)=>{try{
  const item=await BoardPack.findOne({_id:String(req.params.id),organizationId:req.organizationId,status:"draft"});
  if(!item)return res.status(404).json({error:{code:"DRAFT_PACK_NOT_FOUND",message:"Draft board pack not found"}});
- const allowedRoles=item.classification==="internal"?["owner","admin","secretary","director","viewer"]:["owner","admin","secretary","director"];
+ const allowedRoles=item.classification==="internal"?["owner","admin","secretary","director","viewer"]:["owner","admin","secretary"];
  const members=await Membership.find({organizationId:req.organizationId,status:"active",role:{$in:allowedRoles}}).select("userId").lean();
  if(!members.length)return res.status(409).json({error:{code:"NO_ELIGIBLE_RECIPIENTS",message:"No eligible active members"}});
  await BoardPackRecipient.insertMany(members.map(m=>({organizationId:req.organizationId,boardPackId:item._id,userId:m.userId,status:"pending"})),{ordered:false});
