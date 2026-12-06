@@ -9,7 +9,7 @@ A secretary, owner or admin creates a draft pack linked to a meeting in the acti
 ## Classification
 - internal: all active workspace roles, including viewer.
 - confidential: owner, admin, secretary and director.
-- restricted: owner, admin, secretary and director.
+- restricted: owner, admin and secretary.
 
 A recipient can read only a circulated pack explicitly assigned to their membership identity. The API derives organization scope from the authenticated membership. Manager-only actions include creating, circulating and inspecting recipient acknowledgement status.
 
