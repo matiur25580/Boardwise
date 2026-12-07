@@ -6,6 +6,11 @@ This document separates existing automated evidence from assurance work still re
 
 | Control | Automated evidence | Boundary |
 |---|---|---|
+| Voting close deadline | Pure decision-rule tests reject early closure and missing/invalid deadlines, and allow closure at or after the deadline | No database-backed concurrent-close or full route integration test in this change |
+| Ballot audit minimization | Vote-cast audit event omits the selected choice | Ballot choices remain stored in the application database; this does not provide cryptographic secrecy |
+
+| Control | Automated evidence | Boundary |
+|---|---|---|
 | Authentication middleware | Anonymous requests rejected for every protected route and method across meetings/actions/audit, resolutions/votes/attendance and board-pack circulation | Does not exercise valid membership or role decisions |
 | Token validation | Malformed bearer token rejected with the implemented `INVALID_TOKEN` response | Expiry, signature tampering and key rotation need broader tests |
 | Workspace selection | Validly signed token without `X-Organization-Id` rejected; forged organization header without bearer token cannot authenticate | No database-backed cross-tenant isolation test in this change |

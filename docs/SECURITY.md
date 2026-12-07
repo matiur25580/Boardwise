@@ -15,7 +15,8 @@
 - A unique organization/resolution/voter index prevents duplicate ballots. Votes are immutable through the API.
 - Resolution and attendance changes emit organization-scoped audit events.
 - Voting outcomes use configured percentages and deterministic application rules; this is not statutory quorum certification or legal compliance.
-- Ballot choices and operational tallies are visible to authorized application operators; ballot secrecy and independent scrutineering are not implemented.
+- Vote-cast audit events record the voter and resolution but omit the selected choice. Ballot choices remain in the application database for tallying and may be accessible to database operators; this is not cryptographic ballot secrecy or independent scrutineering.
+- Managers cannot close a resolution before its published voting deadline; the close operation fails closed if the deadline is absent or invalid.
 
 ## Milestone 4 board-pack controls
 - Creating, circulating and viewing recipient acknowledgement registers requires owner/admin/secretary.
