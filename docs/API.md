@@ -55,7 +55,7 @@ Meeting creation and agenda/action writes emit audit events. Action status is va
 | POST | `/resolutions` | owner, admin, secretary | Body: same-workspace `meetingId`, title, optional description, `requiredQuorumPct` and `requiredApprovalPct` (1–100, default 50) |
 | POST | `/resolutions/:id/open` | owner, admin, secretary | Body: future ISO `closesAt`; only a draft resolution can be opened |
 | POST | `/resolutions/:id/votes` | Active director only | Body: `choice` = for/against/abstain; resolution must be open and within voting window |
-| POST | `/resolutions/:id/close` | owner, admin, secretary | Closes an open resolution and returns tally plus outcome: approved/rejected/no_quorum |
+| POST | `/resolutions/:id/close` | owner, admin, secretary | Closes an open resolution only after its published voting deadline; returns tally plus outcome: approved/rejected/no_quorum |
 | GET | `/meetings/:meetingId/attendance` | Any active member | Returns attendance records for a same-workspace meeting |
 | PUT | `/meetings/:meetingId/attendance/:userId` | owner, admin, secretary | Body: status = invited/present/absent/excused/remote; target must be an active same-workspace member |
 
