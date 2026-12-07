@@ -1,0 +1,47 @@
+# Boardwise security test matrix
+
+This document separates existing automated evidence from assurance work still required. Missing tests are assurance gaps, not proof of an exploitable vulnerability.
+
+## Automated coverage added in this change
+
+| Control | Automated evidence | Boundary |
+|---|---|---|
+| Authentication middleware | Anonymous requests rejected for every protected route and method across meetings/actions/audit, resolutions/votes/attendance and board-pack circulation | Does not exercise valid membership or role decisions |
+| Token validation | Malformed bearer token rejected with the implemented `INVALID_TOKEN` response | Expiry, signature tampering and key rotation need broader tests |
+| Workspace selection | Validly signed token without `X-Organization-Id` rejected; forged organization header without bearer token cannot authenticate | No database-backed cross-tenant isolation test in this change |
+| Public HTTP surface | Liveness, stable 404, security header and registration validation tests | No live MongoDB readiness or complete CORS/body-size matrix |
+
+## P0 — required before production
+
+- MongoDB-backed two-organization isolation tests for meetings, agenda, actions, audit, resolutions, votes, attendance, board packs and recipient records.
+- Verify an authenticated user cannot select an organization without an active membership; test suspended/revoked membership and forged/foreign organization IDs.
+- Complete role matrix for each route: owner/admin/secretary manager permissions; director action/voting permissions; viewer read-only boundaries.
+- Test board-pack classification across every role and recipient assignment; confirm no unassigned member can read or acknowledge a pack.
+- Access-token expiry/tampering, secret rotation, refresh replay/reuse, expiry, logout revocation and concurrent refresh race tests.
+- Duplicate ballot concurrency and unique-index behavior; voting-window boundary tests; quorum and approval calculations for abstentions and zero decisive votes.
+- Atomicity/compensation tests for user/organization/membership/session registration and audit-write failure behavior.
+- Threat model and privacy review for privileged board materials, director personal data and retention obligations.
+
+## P1 — workflow and data integrity
+
+- Meeting date range and malformed ISO timestamps; agenda meeting ownership and ordering constraints.
+- Action status lifecycle/transition rules, due-date boundaries, optional meeting linkage and audit actor attribution.
+- Resolution state transitions, manager-only open/close, active director-only vote, duplicate vote and cross-tenant meeting linkage.
+- Attendance status validation, active member checks, upsert uniqueness and audit history.
+- Board-pack storageReference URL rejection, checksum format, allowed category/classification, meeting tenant scope and recipient snapshot eligibility.
+- Acknowledgement idempotency, recipient-only access, classification downgrade and behavior after membership removal.
+- Pagination bounds, malformed identifiers, unique-index conflict mapping, malformed JSON and 32 KiB body limit.
+- Audit redaction and retention tests; ensure tokens, passwords and privileged document content are never logged.
+
+## P2 — operational hardening
+
+- Secure HttpOnly/SameSite cookie sessions, CSRF controls, MFA/SSO, invitation and account recovery flows.
+- Real readiness probe that verifies database availability and reports dependency state accurately.
+- Rate limiting, credential-stuffing defenses, abuse monitoring and security alerting.
+- External secure document service with authorization, encryption, malware scanning, retention, revocation and verified integrity checks.
+- Tamper-evident/WORM audit retention, backup/restore and disaster-recovery exercises.
+- Independent penetration test, dependency/container scanning and governance/privacy review.
+
+## Validation
+
+CI should run `npm run typecheck`, `npm test` and `npm run build` at repository root, plus `npm audit --omit=dev` where configured. Evidence applies only to the exact PR head SHA. No deployment or compliance certification is implied.
