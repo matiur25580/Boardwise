@@ -1,6 +1,7 @@
 import {describe,expect,it} from "vitest";
 import request from "supertest";
 import {app} from "../src/app.js";
+import {signAccessToken,verifyAccessToken} from "../src/lib/tokens.js";
 describe("Boardwise API foundation and access boundaries",()=>{
 it("serves process liveness",async()=>{const r=await request(app).get("/health/live");expect(r.status).toBe(200);expect(r.body.status).toBe("ok");});
 it("returns stable not-found response",async()=>{const r=await request(app).get("/missing");expect(r.status).toBe(404);expect(r.body.error.code).toBe("NOT_FOUND");});
@@ -38,5 +39,19 @@ describe("Boardwise protected route authentication matrix",()=>{
     const r=await request(app).get("/api/v1/meetings").set("X-Organization-Id","507f1f77bcf86cd799439011");
     expect(r.status).toBe(401);
     expect(r.body.error.code).toBe("UNAUTHENTICATED");
+  });
+});
+
+describe("Boardwise access token verification",()=>{
+  it("accepts valid signed tokens and rejects extra segments",()=>{
+    const token=signAccessToken("user-123");
+    expect(verifyAccessToken(token)).toBe("user-123");
+    expect(verifyAccessToken(token+".extra")).toBeNull();
+  });
+  it("rejects non-canonical base64url and malformed token structures",()=>{
+    const token=signAccessToken("user-123");
+    expect(verifyAccessToken(token+"=")).toBeNull();
+    expect(verifyAccessToken("")).toBeNull();
+    expect(verifyAccessToken("a.b.c")).toBeNull();
   });
 });
