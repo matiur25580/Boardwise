@@ -34,3 +34,58 @@ Prototype access and refresh tokens are returned to the browser; a production de
 - Assigned recipients can acknowledge receipt once; managers can inspect acknowledgement status.
 - Every create, circulation and acknowledgement action emits an organization-scoped audit event.
 - Restricted packs are limited to owner/admin/secretary; confidential packs also include directors; internal packs include all active members.
+
+
+---
+
+## Enterprise project guide
+
+### Product positioning
+Corporate secretariat and governance teams coordinate boards, committees, agendas, board packs, decisions, actions, declarations and governance records.
+
+### Capability map
+- Board governance command center
+- Board and committee directory
+- Meeting calendar and agendas
+- Board pack preparation
+- Resolution and decision register
+- Action item follow-up
+- Conflict of interest declarations
+- Policy and charter library
+- Director onboarding workspace
+- Governance risk register
+- Board effectiveness review
+- Minutes and audit archive
+
+### Architecture and engineering approach
+Build on the repository's existing React, TypeScript, Express and MongoDB/Mongoose foundation. Keep domain rules and authorization in the API, validate untrusted input at boundaries, and preserve tenant scope and auditable workflow decisions where implemented.
+
+### Security and operational guidance
+- Keep production secrets outside source control; use managed secret injection and HTTPS.
+- Apply least privilege, bounded pagination, validated lifecycle transitions and server-side authorization.
+- Treat the frontend as a user-experience layer, not a security boundary.
+- The feature and integration boundaries documented in the milestone notes remain authoritative.
+
+### Quality gates
+Run the repository's documented typecheck, test, lint/format and build commands before release. Verify CI against the exact commit being reviewed.
+
+### Industry-aligned roadmap candidates
+Potential future investments include SSO/MFA, lifecycle-based provisioning, event-driven integrations with retry/idempotency contracts, richer observability and service objectives, accessibility verification, retention controls, recovery exercises and threat-model review. These are candidates, not claims of delivered functionality.
+
+## Illustrative dashboard gallery
+The 12 dashboard concepts below are arranged in a **single vertical column**. All records, counts and chart values are fictional sample data. These are illustrative mockups, not captured product screenshots, live metrics or proof that every pictured workflow is implemented.
+
+![Boardwise — 12 illustrative dashboard concepts](docs/assets/dashboard-gallery.svg)
+
+1. **Board governance command center** — A concept view showing the workflow context, operational signals and review priorities for board governance command center.
+2. **Board and committee directory** — A concept view showing the workflow context, operational signals and review priorities for board and committee directory.
+3. **Meeting calendar and agendas** — A concept view showing the workflow context, operational signals and review priorities for meeting calendar and agendas.
+4. **Board pack preparation** — A concept view showing the workflow context, operational signals and review priorities for board pack preparation.
+5. **Resolution and decision register** — A concept view showing the workflow context, operational signals and review priorities for resolution and decision register.
+6. **Action item follow-up** — A concept view showing the workflow context, operational signals and review priorities for action item follow-up.
+7. **Conflict of interest declarations** — A concept view showing the workflow context, operational signals and review priorities for conflict of interest declarations.
+8. **Policy and charter library** — A concept view showing the workflow context, operational signals and review priorities for policy and charter library.
+9. **Director onboarding workspace** — A concept view showing the workflow context, operational signals and review priorities for director onboarding workspace.
+10. **Governance risk register** — A concept view showing the workflow context, operational signals and review priorities for governance risk register.
+11. **Board effectiveness review** — A concept view showing the workflow context, operational signals and review priorities for board effectiveness review.
+12. **Minutes and audit archive** — A concept view showing the workflow context, operational signals and review priorities for minutes and audit archive.
