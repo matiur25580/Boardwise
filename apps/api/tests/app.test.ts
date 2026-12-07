@@ -9,3 +9,34 @@ it("requires authentication for organization data",async()=>{const r=await reque
 it("requires organization context after authentication",async()=>{const r=await request(app).get("/api/v1/meetings").set("Authorization","Bearer invalid");expect([400,401]).toContain(r.status);});
 it("rejects malformed registration payload",async()=>{const r=await request(app).post("/api/v1/auth/register").send({email:"not-an-email"});expect(r.status).toBe(422);expect(r.body.error.code).toBe("VALIDATION_ERROR");});
 });
+
+import {signAccessToken} from "../src/lib/tokens.js";
+
+describe("Boardwise protected route authentication matrix",()=>{
+  it.each([
+    ["GET","/api/v1/meetings"],["POST","/api/v1/meetings"],["POST","/api/v1/meetings/507f1f77bcf86cd799439011/agenda"],
+    ["GET","/api/v1/actions"],["POST","/api/v1/actions"],["PATCH","/api/v1/actions/507f1f77bcf86cd799439011/status"],["GET","/api/v1/audit"],
+    ["GET","/api/v1/resolutions"],["POST","/api/v1/resolutions"],["POST","/api/v1/resolutions/507f1f77bcf86cd799439011/open"],["POST","/api/v1/resolutions/507f1f77bcf86cd799439011/votes"],["POST","/api/v1/resolutions/507f1f77bcf86cd799439011/close"],
+    ["GET","/api/v1/meetings/507f1f77bcf86cd799439011/attendance"],["PUT","/api/v1/meetings/507f1f77bcf86cd799439011/attendance/507f1f77bcf86cd799439012"],
+    ["GET","/api/v1/board-packs"],["POST","/api/v1/board-packs"],["POST","/api/v1/board-packs/507f1f77bcf86cd799439011/circulate"],["GET","/api/v1/board-packs/507f1f77bcf86cd799439011"],["POST","/api/v1/board-packs/507f1f77bcf86cd799439011/acknowledge"],["GET","/api/v1/board-packs/507f1f77bcf86cd799439011/recipients"]
+  ])("rejects anonymous %s %s",async(method,path)=>{
+    const r=await request(app)[method.toLowerCase() as "get"|"post"|"patch"|"put"](path).send({});
+    expect(r.status).toBe(401);
+    expect(r.body.error.code).toBe("UNAUTHENTICATED");
+  });
+  it("rejects malformed bearer tokens",async()=>{
+    const r=await request(app).get("/api/v1/meetings").set("Authorization","Bearer invalid.token");
+    expect(r.status).toBe(401);
+    expect(r.body.error.code).toBe("INVALID_TOKEN");
+  });
+  it("requires workspace selection after a valid token",async()=>{
+    const r=await request(app).get("/api/v1/meetings").set("Authorization",`Bearer ${signAccessToken("507f1f77bcf86cd799439011")}`);
+    expect(r.status).toBe(400);
+    expect(r.body.error.code).toBe("ORGANIZATION_REQUIRED");
+  });
+  it("does not treat a client-supplied organization header as authentication",async()=>{
+    const r=await request(app).get("/api/v1/meetings").set("X-Organization-Id","507f1f77bcf86cd799439011");
+    expect(r.status).toBe(401);
+    expect(r.body.error.code).toBe("UNAUTHENTICATED");
+  });
+});

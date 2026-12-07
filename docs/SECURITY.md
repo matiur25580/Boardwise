@@ -24,3 +24,8 @@
 - Storage references are opaque keys, not URLs; no file bytes are accepted or served by the API.
 - SHA-256 is optional recorded metadata only; the API does not fetch the object or verify its digest.
 - Receipt acknowledgements and circulation events are written to the application audit stream, which is not tamper-proof.
+
+
+## API security assurance
+
+See [security test matrix](security-test-matrix.md) for automated route-level evidence and prioritized P0/P1/P2 gaps.
