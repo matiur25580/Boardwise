@@ -11,7 +11,6 @@ it("requires organization context after authentication",async()=>{const r=await 
 it("rejects malformed registration payload",async()=>{const r=await request(app).post("/api/v1/auth/register").send({email:"not-an-email"});expect(r.status).toBe(422);expect(r.body.error.code).toBe("VALIDATION_ERROR");});
 });
 
-import {signAccessToken} from "../src/lib/tokens.js";
 
 describe("Boardwise protected route authentication matrix",()=>{
   it.each([
