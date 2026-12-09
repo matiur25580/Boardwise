@@ -1,4 +1,4 @@
-import {describe,expect,it} from "vitest";
+import {afterAll,beforeAll,beforeEach,describe,expect,it} from "vitest";
 import request from "supertest";
 import {app} from "../src/app.js";
 import {signAccessToken,verifyAccessToken} from "../src/lib/tokens.js";
@@ -52,5 +52,47 @@ describe("Boardwise access token verification",()=>{
     expect(verifyAccessToken(token+"=")).toBeNull();
     expect(verifyAccessToken("")).toBeNull();
     expect(verifyAccessToken("a.b.c")).toBeNull();
+  });
+});
+
+
+import mongoose from "mongoose";
+const mongoUri = process.env.MONGODB_URI;
+const mongoIntegration = mongoUri ? describe : describe.skip;
+
+mongoIntegration("Boardwise account revocation integration", () => {
+  beforeAll(async () => {
+    await mongoose.connect(mongoUri!);
+  });
+  beforeEach(async () => {
+    await mongoose.connection.dropDatabase();
+    await Promise.all(mongoose.modelNames().map((name) => mongoose.model(name).createIndexes()));
+  });
+  afterAll(async () => {
+    await mongoose.disconnect();
+  });
+
+  it("rejects a deleted account even when its organization membership remains", async () => {
+    const registration = await request(app).post("/api/v1/auth/register").send({
+      organizationName: "Boardwise Integration",
+      displayName: "Integration Owner",
+      email: `revoke-${Date.now()}-${Math.random().toString(16).slice(2)}@example.test`,
+      password: "Boardwise-Integration-Password-42!",
+    });
+    expect(registration.status).toBe(201);
+    const { accessToken, user, organization } = registration.body as {
+      accessToken: string;
+      user: { id: string };
+      organization: { id: string };
+    };
+
+    await mongoose.model("User").deleteOne({ _id: new mongoose.Types.ObjectId(user.id) });
+    const response = await request(app)
+      .get("/api/v1/meetings")
+      .set("Authorization", `Bearer ${accessToken}`)
+      .set("X-Organization-Id", organization.id);
+
+    expect(response.status).toBe(401);
+    expect(response.body.error.code).toBe("ACCOUNT_REVOKED");
   });
 });
