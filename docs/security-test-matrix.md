@@ -50,3 +50,10 @@ This document separates existing automated evidence from assurance work still re
 ## Validation
 
 CI should run `npm run typecheck`, `npm test` and `npm run build` at repository root, plus `npm audit --omit=dev` where configured. Evidence applies only to the exact PR head SHA. No deployment or compliance certification is implied.
+
+
+## Deleted-account session revocation coverage
+
+- Authentication now verifies that the user account still exists after signature verification and before tenant membership authorization.
+- Deleting an account invalidates existing access tokens even when a dangling active membership record remains.
+- MongoDB-backed integration coverage is executed in CI using a dedicated MongoDB 8 service.
