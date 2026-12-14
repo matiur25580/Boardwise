@@ -4,6 +4,9 @@ This document separates existing automated evidence from assurance work still re
 
 ## Automated coverage added in this change
 
+| Transactional governance workflows | Replica-set integration tests cover concurrent board-pack circulation, recipient/audit atomicity, concurrent resolution close and a single tally audit, and rejecting ballots after close | Requires MongoDB replica-set transactions; does not establish statutory governance compliance or secure external document storage |
+| Classification-aware pagination | Viewer listing excludes restricted packs before pagination and total counting | Does not replace a full role-by-role recipient and classification test matrix |
+
 | Control | Automated evidence | Boundary |
 |---|---|---|
 | Voting close deadline | Pure decision-rule tests reject early closure and missing/invalid deadlines, and allow closure at or after the deadline | No database-backed concurrent-close or full route integration test in this change |
@@ -23,8 +26,8 @@ This document separates existing automated evidence from assurance work still re
 - Complete role matrix for each route: owner/admin/secretary manager permissions; director action/voting permissions; viewer read-only boundaries.
 - Test board-pack classification across every role and recipient assignment; confirm no unassigned member can read or acknowledge a pack.
 - Access-token expiry/tampering, secret rotation, refresh replay/reuse, expiry, logout revocation and concurrent refresh race tests.
-- Duplicate ballot concurrency and unique-index behavior; voting-window boundary tests; quorum and approval calculations for abstentions and zero decisive votes.
-- Atomicity/compensation tests for user/organization/membership/session registration and audit-write failure behavior.
+- Duplicate ballot concurrency and unique-index behavior; voting-window boundary tests; quorum and approval calculations for abstentions and zero decisive votes. Vote writes increment a revision on the parent resolution in the same transaction; close updates that same document before tallying, serializing concurrent vote/close operations.
+- Atomicity/compensation tests for user/organization/membership/session registration and audit-write failure behavior. Resolution vote/close, board-pack circulation and acknowledgement now group state and audit writes in MongoDB transactions.
 - Threat model and privacy review for privileged board materials, director personal data and retention obligations.
 
 ## P1 — workflow and data integrity
