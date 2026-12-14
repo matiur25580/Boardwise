@@ -30,3 +30,11 @@
 ## API security assurance
 
 See [security test matrix](security-test-matrix.md) for automated route-level evidence and prioritized P0/P1/P2 gaps.
+
+
+## Transactional governance workflow hardening
+- Resolution votes increment a revision on the parent resolution in the same transaction as vote and audit persistence. Closing changes resolution state before tallying in the same transaction, so concurrent vote/close writes conflict and retry against committed state.
+- Board-pack circulation changes the draft state, snapshots eligible recipients and writes the circulation audit event in one MongoDB transaction.
+- Receipt acknowledgement and its audit event are committed together.
+- Board-pack listing filters readable classifications before pagination and total counting.
+- These operations require MongoDB replica-set or sharded-cluster transaction support.
