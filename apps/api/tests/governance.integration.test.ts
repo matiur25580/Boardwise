@@ -5,7 +5,7 @@ import {app} from "../src/app.js";
 import {signAccessToken} from "../src/lib/tokens.js";
 import {AuditEvent,BoardPack,BoardPackRecipient,Meeting,Membership,Resolution,ResolutionVote,User} from "../src/models/index.js";
 
-const mongoUri=process.env.MONGODB_URI;
+const mongoUri=process.env.MONGODB_URI?.replace(/\/[^/?]+(?=\?)/,"/boardwise_governance_test");
 const integration=mongoUri?describe:describe.skip;
 
 integration("Boardwise transactional governance workflows",()=>{
